@@ -775,6 +775,10 @@ if (captchaForm) {
 
 // #region Job Application Game //
 const jobGameLevel = document.getElementById('job-game-level');
+const jobGameAboutLink = document.getElementById('job-game-about-link');
+const jobGameWarning = document.getElementById('job-game-warning');
+const jobGameWarningYes = document.getElementById('job-game-warning-yes');
+const jobGameWarningNo = document.getElementById('job-game-warning-no');
 const jobGameOrder = [
     'Q7-Signature.html',
     'Q9-Captcha.html',
@@ -786,6 +790,23 @@ const jobGameOrder = [
     'Q6-Rhythm.html',
     'Q8-Movie.html'
 ];
+
+if (jobGameAboutLink && jobGameWarning) {
+    jobGameAboutLink.addEventListener('click', event => {
+        event.preventDefault();
+        jobGameWarning.showModal();
+        jobGameWarningNo.focus();
+    });
+
+    jobGameWarningYes.addEventListener('click', () => {
+        window.location.href = jobGameAboutLink.href;
+    });
+
+    jobGameWarningNo.addEventListener('click', () => {
+        jobGameWarning.close();
+        jobGameAboutLink.focus();
+    });
+}
 
 function showJobGameComplete() {
     jobGameLevel.className = 'job-game-complete';

@@ -140,6 +140,36 @@ footer p {
     font-family: "Archivo Black", sans-serif;
 }
 
+.job-game-warning {
+    flex: initial;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(90%, 34rem);
+    max-width: calc(100% - 2rem);
+    margin: 0;
+    background: var(--accent-1);
+}
+
+.job-game-warning::backdrop {
+    background: rgba(17, 17, 17, .55);
+}
+
+.job-game-warning p {
+    font-size: 1.25rem;
+}
+
+.job-game-warning-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.job-game-warning-actions .button {
+    margin: 1.5rem 0 0;
+}
+
 .input-section label {
     color: var(--font);
     font-family: "Barlow Condensed", sans-serif;

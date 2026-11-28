@@ -13,12 +13,20 @@
 <body>
     <header>
         <nav>
-            <a href="About.html">About</a>
+            <a href="About.html" id="job-game-about-link">About</a>
         </nav>
 <h1>&nbsp;&nbsp;EmeraldCorps&nbsp;&nbsp;</h1>
     </header>
 <p class="job-game-progress" id="job-game-progress" aria-live="polite">Loading level 1 of 9</p>
 <main id="job-game-level" class="input-section" aria-live="polite"></main>
+<dialog class="job-game-complete job-game-warning" id="job-game-warning" aria-labelledby="job-game-warning-title">
+        <h2 id="job-game-warning-title">Warning</h2>
+        <p>Warning: Opening the about page will lose your progress in the job application, do you want to continue?</p>
+        <div class="job-game-warning-actions">
+            <button type="button" class="button" id="job-game-warning-yes">Yes</button>
+            <button type="button" class="button" id="job-game-warning-no">No</button>
+        </div>
+</dialog>
     <footer>
 <p>&copy; 2025 Jon-Jon Rodriguez / This Project was assisted by Codex AI</p>        
     </footer>

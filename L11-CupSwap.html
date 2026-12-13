@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cup Swap Test | EmeraldCorps</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="About.html">About</a>
+        </nav>
+<h1>&nbsp;&nbsp;EmeraldCorps&nbsp;&nbsp;</h1>
+    </header>
+<main class="cup-swap-level">
+    <div class="survey-heading">
+        <p class="eyebrow">EmeraldCorps application</p>
+        <h2>Cup Swap Test</h2>
+        <p class="cup-swap-instructions">Please play this cup swap game to continue your application.</p>
+    </div>
+
+    <div class="cup-swap-card">
+        <div class="cup-stage" id="cup-stage" aria-label="Three cups used for the cup swap game">
+        <button class="cup-choice is-lifted" type="button" data-cup="0" disabled aria-label="Choose cup 1">
+            <span class="cup-ball"><img src="images/Ball.png" alt="Ball"></span>
+            <img class="cup-image" src="images/Cup.png" alt="Cup 1">
+        </button>
+        <button class="cup-choice" type="button" data-cup="1" disabled aria-label="Choose cup 2">
+            <img class="cup-image" src="images/Cup.png" alt="Cup 2">
+        </button>
+        <button class="cup-choice" type="button" data-cup="2" disabled aria-label="Choose cup 3">
+            <img class="cup-image" src="images/Cup.png" alt="Cup 3">
+        </button>
+        </div>
+        <button type="button" id="cup-swap-shuffle" class="button">Shuffle</button>
+    </div>
+</main>
+<button type="button" id="cup-swap-continue" class="button" disabled>Continue</button>
+    <footer>
+<p>&copy; 2025 Jon-Jon Rodriguez</p>        
+    </footer>
+    <script src="js/main.js"></script>
+</body>
+</html>

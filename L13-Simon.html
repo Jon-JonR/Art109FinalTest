@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simon Test | EmeraldCorps</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="About.html">About</a>
+        </nav>
+<h1>&nbsp;&nbsp;EmeraldCorps&nbsp;&nbsp;</h1>
+    </header>
+<main class="simon-page">
+    <div class="survey-heading">
+        <p class="eyebrow">EmeraldCorps application</p>
+        <h2>Simon Test</h2>
+        <p>To continue your application, please play with Simon.</p>
+    </div>
+
+    <div class="simon-card" id="simon-game">
+        <div class="simon-board" aria-label="Simon color pattern board">
+            <button class="simon-pad simon-pad-yellow" type="button" data-color="yellow" aria-label="Yellow"></button>
+            <button class="simon-pad simon-pad-blue" type="button" data-color="blue" aria-label="Blue"></button>
+            <button class="simon-pad simon-pad-red" type="button" data-color="red" aria-label="Red"></button>
+            <button class="simon-pad simon-pad-green" type="button" data-color="green" aria-label="Green"></button>
+            <div class="simon-center" aria-hidden="true">Simon</div>
+        </div>
+
+        <button type="button" id="simon-start" class="button">Start Game</button>
+    </div>
+    <button type="button" id="simon-continue" class="button" disabled>Continue</button>
+</main>
+    <footer>
+<p>&copy; 2025 Jon-Jon Rodriguez</p>        
+    </footer>
+    <script src="js/main.js"></script>
+</body>
+</html>

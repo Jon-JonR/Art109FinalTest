@@ -18,6 +18,162 @@ if (contractCheckbox && continueButton) {
     });
 }
 
+const flashlightCanvas = document.getElementById('flashlight-canvas');
+
+if (flashlightCanvas) {
+    function moveFlashlight(event) {
+        const bounds = flashlightCanvas.getBoundingClientRect();
+        const point = event.touches ? event.touches[0] : event;
+        const x = point.clientX - bounds.left;
+        const y = point.clientY - bounds.top;
+
+        flashlightCanvas.style.setProperty('--flashlight-x', `${x}px`);
+        flashlightCanvas.style.setProperty('--flashlight-y', `${y}px`);
+    }
+
+    flashlightCanvas.addEventListener('mousemove', moveFlashlight);
+    flashlightCanvas.addEventListener('touchmove', moveFlashlight, { passive: true });
+    flashlightCanvas.addEventListener('mouseleave', () => {
+        flashlightCanvas.style.setProperty('--flashlight-x', '-100px');
+        flashlightCanvas.style.setProperty('--flashlight-y', '-100px');
+    });
+}
+
+const cupStage = document.getElementById('cup-stage');
+
+if (cupStage) {
+    const cups = [...cupStage.querySelectorAll('.cup-choice')];
+    const cupContinue = document.getElementById('cup-swap-continue');
+    const cupShuffle = document.getElementById('cup-swap-shuffle');
+    const ballCupIndex = 0;
+    let ballCupPosition = 0;
+    let shuffleTimer;
+    let finishTimer;
+    let shuffleCount = 0;
+
+    function shuffleCupPositions() {
+        const oldPositions = new Map(cups.map((cup) => [cup, cup.getBoundingClientRect()]));
+        const positions = [0, 1, 2];
+        do {
+            for (let index = positions.length - 1; index > 0; index -= 1) {
+                const randomIndex = Math.floor(Math.random() * (index + 1));
+                [positions[index], positions[randomIndex]] = [positions[randomIndex], positions[index]];
+            }
+        } while (positions.every((position, index) => position === index));
+
+        cups.forEach((cup, index) => {
+            cup.style.order = positions[index];
+        });
+
+        ballCupPosition = positions[ballCupIndex];
+        shuffleCount += 1;
+
+        requestAnimationFrame(() => {
+            cups.forEach((cup) => {
+                const oldRect = oldPositions.get(cup);
+                const newRect = cup.getBoundingClientRect();
+                const moveX = oldRect.left - newRect.left;
+                const moveY = oldRect.top - newRect.top;
+
+                cup.animate([
+                    { transform: `translate(${moveX}px, ${moveY}px)` },
+                    { transform: 'translate(0, 0)' }
+                ], {
+                    duration: 560,
+                    easing: 'ease-in-out',
+                    fill: 'both'
+                });
+            });
+        });
+    }
+
+    function finishCupSwap() {
+        clearInterval(shuffleTimer);
+        cupStage.classList.remove('is-shuffling');
+        cupStage.classList.add('is-ready');
+        cups.forEach((cup) => {
+            cup.disabled = false;
+        });
+        if (cupShuffle) cupShuffle.disabled = false;
+    }
+
+    function beginCupShuffle() {
+        cupStage.classList.add('is-shuffling');
+        shuffleTimer = setInterval(() => {
+            shuffleCupPositions();
+        }, 650);
+        finishTimer = setTimeout(finishCupSwap, 8000);
+    }
+
+    function startCupSwap(resetBoard = false) {
+        clearInterval(shuffleTimer);
+        clearTimeout(finishTimer);
+        cupStage.classList.remove('is-ready', 'is-shuffling');
+        cups.forEach((cup) => {
+            cup.disabled = true;
+            cup.classList.remove('is-correct', 'is-wrong');
+        });
+        // Removing the lifted state covers the ball before a manual reshuffle.
+        cups.forEach((cup) => cup.classList.remove('is-lifted'));
+        if (cupContinue) cupContinue.disabled = true;
+        if (cupShuffle) cupShuffle.disabled = true;
+
+        if (resetBoard) {
+            cups.forEach((cup) => {
+                cup.style.order = '';
+            });
+            cups[ballCupIndex].classList.add('is-lifted');
+            setTimeout(() => {
+                cups[ballCupIndex].classList.remove('is-lifted');
+                beginCupShuffle();
+            }, 5000);
+        } else {
+            beginCupShuffle();
+        }
+    }
+
+    cups.forEach((cup) => {
+        cup.addEventListener('click', () => {
+            if (!cupStage.classList.contains('is-ready')) return;
+
+            const selectedCup = Number(cup.style.order || cups.indexOf(cup));
+            cup.classList.add('is-lifted');
+            cups.forEach((item) => {
+                item.disabled = true;
+                const itemPosition = Number(item.style.order || cups.indexOf(item));
+                item.classList.toggle('is-correct', itemPosition === ballCupPosition);
+                item.classList.toggle('is-wrong', itemPosition === selectedCup && selectedCup !== ballCupPosition);
+            });
+
+            if (selectedCup === ballCupPosition) {
+                if (cupContinue) cupContinue.disabled = false;
+            } else {
+                setTimeout(() => {
+                    const correctCup = cups.find((item) => {
+                        const itemPosition = Number(item.style.order || cups.indexOf(item));
+                        return itemPosition === ballCupPosition;
+                    });
+                    if (correctCup) correctCup.classList.add('is-lifted');
+                }, 450);
+            }
+        });
+    });
+
+    startCupSwap(true);
+
+    if (cupShuffle) {
+        cupShuffle.addEventListener('click', () => startCupSwap(false));
+    }
+
+    if (cupContinue) {
+        cupContinue.addEventListener('click', () => {
+            if (!cupContinue.disabled) {
+                advanceJobLevel('L12-EyeExam.html');
+            }
+        });
+    }
+}
+
 // #region Choice level // 
 const quizForm = document.getElementById('quiz-form');
 
@@ -771,6 +927,355 @@ if (captchaForm) {
 // #region Wordle Level //
 
 // #endregion Wordle Level //
+
+// #region Eye Exam Level //
+const eyeExamForm = document.getElementById('eye-exam-form');
+
+if (eyeExamForm) {
+    const eyeExamAnswer = document.getElementById('eye-exam-answer');
+    const eyeExamMessage = document.getElementById('eye-exam-message');
+    const eyeExamContinue = document.getElementById('eye-exam-continue');
+    const eyeExamSolution = 'FECFDE';
+
+    eyeExamForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const answer = eyeExamAnswer.value.trim().toUpperCase();
+        const isCorrect = answer === eyeExamSolution;
+
+        eyeExamMessage.className = `eye-exam-message ${isCorrect ? 'is-success' : 'is-error'}`;
+        eyeExamMessage.textContent = isCorrect
+            ? 'Correct! You may continue.'
+            : 'That answer is incorrect. Try again.';
+
+        if (isCorrect) {
+            eyeExamAnswer.disabled = true;
+            eyeExamForm.querySelector('button[type="submit"]').disabled = true;
+            eyeExamContinue.disabled = false;
+            eyeExamContinue.focus();
+        } else {
+            eyeExamAnswer.focus();
+            eyeExamAnswer.select();
+        }
+    });
+
+    eyeExamContinue.addEventListener('click', () => {
+        if (!eyeExamContinue.disabled) {
+            advanceJobLevel('L13-Simon.html');
+        }
+    });
+}
+
+// #endregion Eye Exam Level //
+
+// #region Simon Level //
+const simonGame = document.getElementById('simon-game');
+
+if (simonGame) {
+    const simonPads = [...simonGame.querySelectorAll('.simon-pad')];
+    const simonStart = document.getElementById('simon-start');
+    const simonContinue = document.getElementById('simon-continue');
+    const simonBoard = simonGame.querySelector('.simon-board');
+    const maxSimonLevel = 7;
+    let simonPattern = [];
+    let simonInputIndex = 0;
+    let simonLevel = 1;
+    let simonInputLocked = false;
+
+    function wait(milliseconds) {
+        return new Promise(resolve => setTimeout(resolve, milliseconds));
+    }
+
+    async function lightPad(color, duration = 360) {
+        const pad = simonPads.find(item => item.dataset.color === color);
+        if (!pad) return;
+        pad.classList.add('is-lit');
+        await wait(duration);
+        pad.classList.remove('is-lit');
+    }
+
+    function setPadState(disabled) {
+        simonPads.forEach(pad => {
+            pad.disabled = disabled;
+        });
+    }
+
+    async function playPattern() {
+        setPadState(true);
+        simonBoard.classList.remove('is-player-turn');
+        simonStart.disabled = true;
+        simonContinue.disabled = true;
+        await wait(500);
+
+        for (const color of simonPattern) {
+            await lightPad(color);
+            await wait(150);
+        }
+
+        simonInputIndex = 0;
+        setPadState(false);
+        simonBoard.classList.add('is-player-turn');
+    }
+
+    function startSimonRound() {
+        const nextColor = simonPads[Math.floor(Math.random() * simonPads.length)].dataset.color;
+        if (simonPattern.length < simonLevel) {
+            simonPattern.push(nextColor);
+        }
+        simonInputIndex = 0;
+        simonInputLocked = false;
+        playPattern();
+    }
+
+    simonStart.addEventListener('click', startSimonRound);
+
+    simonPads.forEach(pad => {
+        pad.addEventListener('click', async () => {
+            if (pad.disabled || simonInputLocked || !simonPattern.length) return;
+
+            simonInputLocked = true;
+
+            const selectedColor = pad.dataset.color;
+            const expectedColor = simonPattern[simonInputIndex];
+            pad.classList.add('is-player-clicked');
+            await lightPad(selectedColor, 180);
+            pad.classList.remove('is-player-clicked');
+
+            if (selectedColor !== expectedColor) {
+                setPadState(true);
+                simonBoard.classList.remove('is-player-turn');
+                simonStart.disabled = false;
+                return;
+            }
+
+            simonInputIndex += 1;
+            if (simonInputIndex === simonPattern.length) {
+                setPadState(true);
+                if (simonLevel === maxSimonLevel) {
+                    simonBoard.classList.remove('is-player-turn');
+                    simonStart.disabled = true;
+                    simonContinue.disabled = false;
+                } else {
+                    simonLevel += 1;
+                    simonBoard.classList.remove('is-player-turn');
+                    simonStart.disabled = true;
+                    setTimeout(startSimonRound, 900);
+                }
+            } else {
+                simonInputLocked = false;
+            }
+        });
+    });
+
+    simonContinue.addEventListener('click', () => {
+        if (!simonContinue.disabled) {
+            advanceJobLevel('L14-Ghost.html');
+        }
+    });
+}
+
+// #endregion Simon Level //
+
+// #region Ghost Level //
+const ghostGame = document.getElementById('ghost-game');
+
+if (ghostGame) {
+    const ghostField = document.getElementById('ghost-field');
+    const ghostDropZone = document.getElementById('ghost-drop-zone');
+    const ghostContinue = document.getElementById('ghost-continue');
+    const ghosts = [...ghostField.querySelectorAll('.ghost')];
+    const ghostPositions = [
+        ['8vw', '20vh'], ['24vw', '75vh'], ['42vw', '16vh'], ['64vw', '78vh'],
+        ['82vw', '23vh'], ['90vw', '60vh'], ['12vw', '48vh'], ['35vw', '88vh'],
+        ['55vw', '30vh'], ['75vw', '48vh']
+    ];
+    let placedGhosts = 0;
+    const ghostMotion = new Map();
+
+    function randomVelocity() {
+        const speed = .7 + Math.random() * 1.5;
+        const angle = Math.random() * Math.PI * 2;
+        return {
+            velocityX: Math.cos(angle) * speed,
+            velocityY: Math.sin(angle) * speed,
+            nextTurnAt: performance.now() + 700 + Math.random() * 1800
+        };
+    }
+
+    function rectanglesOverlap(first, second) {
+        return first.left < second.right &&
+            first.right > second.left &&
+            first.top < second.bottom &&
+            first.bottom > second.top;
+    }
+
+    function animateGhosts(now) {
+        const fieldBounds = ghostField.getBoundingClientRect();
+        const zoneBounds = ghostDropZone.getBoundingClientRect();
+
+        ghosts.forEach(ghost => {
+            if (ghost.classList.contains('is-dragging')) return;
+
+            const ghostBounds = ghost.getBoundingClientRect();
+            const motion = ghostMotion.get(ghost);
+            if (!motion) return;
+
+            if (now >= motion.nextTurnAt) {
+                const newVelocity = randomVelocity();
+                motion.velocityX = newVelocity.velocityX;
+                motion.velocityY = newVelocity.velocityY;
+                motion.nextTurnAt = newVelocity.nextTurnAt;
+            }
+
+            let left = ghostBounds.left + motion.velocityX;
+            let top = ghostBounds.top + motion.velocityY;
+            const movementBounds = ghost.classList.contains('is-placed') ? zoneBounds : fieldBounds;
+            const minLeft = movementBounds.left;
+            const minTop = movementBounds.top;
+            const maxLeft = movementBounds.right - ghostBounds.width;
+            const maxTop = movementBounds.bottom - ghostBounds.height;
+
+            if (left <= minLeft || left >= maxLeft) {
+                motion.velocityX *= -1;
+                left = Math.max(minLeft, Math.min(left, maxLeft));
+            }
+            if (top <= minTop || top >= maxTop) {
+                motion.velocityY *= -1;
+                top = Math.max(minTop, Math.min(top, maxTop));
+            }
+
+            const nextBounds = {
+                left,
+                top,
+                right: left + ghostBounds.width,
+                bottom: top + ghostBounds.height
+            };
+
+            if (!ghost.classList.contains('is-placed') && rectanglesOverlap(nextBounds, zoneBounds)) {
+                motion.velocityX *= -1;
+                motion.velocityY *= -1;
+                left = ghostBounds.left;
+                top = ghostBounds.top;
+            }
+
+            ghost.style.left = `${left - fieldBounds.left}px`;
+            ghost.style.top = `${top - fieldBounds.top}px`;
+            ghost.style.transform = motion.velocityX < 0 ? 'scaleX(1)' : 'scaleX(-1)';
+        });
+
+        requestAnimationFrame(animateGhosts);
+    }
+
+    ghosts.forEach((ghost, index) => {
+        ghost.style.left = ghostPositions[index][0];
+        ghost.style.top = ghostPositions[index][1];
+        ghostMotion.set(ghost, randomVelocity());
+
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        ghost.addEventListener('pointerdown', event => {
+            if (ghost.classList.contains('is-placed')) return;
+            event.preventDefault();
+            const bounds = ghost.getBoundingClientRect();
+            const fieldBounds = ghostField.getBoundingClientRect();
+            dragOffsetX = event.clientX - bounds.left;
+            dragOffsetY = event.clientY - bounds.top;
+            ghost.dataset.fieldLeft = String(fieldBounds.left);
+            ghost.dataset.fieldTop = String(fieldBounds.top);
+            ghost.classList.add('is-dragging');
+            ghost.setPointerCapture(event.pointerId);
+        });
+
+        ghost.addEventListener('pointermove', event => {
+            if (!ghost.classList.contains('is-dragging')) return;
+            const fieldBounds = ghostField.getBoundingClientRect();
+            ghost.style.left = `${event.clientX - fieldBounds.left - dragOffsetX}px`;
+            ghost.style.top = `${event.clientY - fieldBounds.top - dragOffsetY}px`;
+        });
+
+        ghost.addEventListener('pointerup', event => {
+            if (!ghost.classList.contains('is-dragging')) return;
+            ghost.classList.remove('is-dragging');
+            if (ghost.hasPointerCapture(event.pointerId)) {
+                ghost.releasePointerCapture(event.pointerId);
+            }
+
+            const ghostBounds = ghost.getBoundingClientRect();
+            const zoneBounds = ghostDropZone.getBoundingClientRect();
+            const fieldBounds = ghostField.getBoundingClientRect();
+            const overlaps = ghostBounds.left < zoneBounds.right &&
+                ghostBounds.right > zoneBounds.left &&
+                ghostBounds.top < zoneBounds.bottom &&
+                ghostBounds.bottom > zoneBounds.top;
+
+            if (!overlaps) return;
+
+            ghost.classList.add('is-placed');
+            const placedIndex = placedGhosts;
+            const columns = 5;
+            const cellWidth = zoneBounds.width / columns;
+            const cellHeight = zoneBounds.height / 2;
+            ghost.style.left = `${zoneBounds.left - fieldBounds.left + (placedIndex % columns) * cellWidth + (cellWidth - ghostBounds.width) / 2}px`;
+            ghost.style.top = `${zoneBounds.top - fieldBounds.top + Math.floor(placedIndex / columns) * cellHeight + (cellHeight - ghostBounds.height) / 2}px`;
+            placedGhosts += 1;
+            ghostMotion.set(ghost, randomVelocity());
+            ghostDropZone.classList.add('is-ready');
+
+            if (placedGhosts === ghosts.length) {
+                ghostContinue.disabled = false;
+            }
+        });
+
+        ghost.addEventListener('pointercancel', () => {
+            ghost.classList.remove('is-dragging');
+        });
+    });
+
+    requestAnimationFrame(() => {
+        const fieldBounds = ghostField.getBoundingClientRect();
+        const zoneBounds = ghostDropZone.getBoundingClientRect();
+        const safeStartingPositions = [
+            [.03, .08], [.82, .08], [.03, .35], [.82, .35], [.03, .65],
+            [.82, .65], [.22, .08], [.62, .08], [.22, .78], [.62, .78]
+        ];
+
+        ghosts.forEach((ghost, index) => {
+            if (rectanglesOverlap(ghost.getBoundingClientRect(), zoneBounds)) {
+                const [leftRatio, topRatio] = safeStartingPositions[index];
+                ghost.style.left = `${fieldBounds.width * leftRatio}px`;
+                ghost.style.top = `${fieldBounds.height * topRatio}px`;
+            }
+        });
+    });
+
+    requestAnimationFrame(animateGhosts);
+
+    ghostContinue.addEventListener('click', () => {
+        if (!ghostContinue.disabled) {
+            advanceJobLevel('L15-Agreement.html');
+        }
+    });
+}
+
+// #endregion Ghost Level //
+
+// #region Agreement Level //
+const agreementForm = document.getElementById('agreement-form');
+
+if (agreementForm) {
+    const agreementName = document.getElementById('agreement-full-name');
+    const agreementContinue = document.getElementById('agreement-continue');
+
+    agreementName.addEventListener('input', () => {
+        agreementContinue.disabled = agreementName.value.trim() === '';
+    });
+
+    agreementForm.addEventListener('submit', event => {
+        event.preventDefault();
+    });
+}
+
+// #endregion Agreement Level //
 }
 
 // #region Job Application Game //

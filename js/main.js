@@ -39,6 +39,31 @@ if (flashlightCanvas) {
     });
 }
 
+const flashlightAnswerForm = document.getElementById('flashlight-answer-form');
+
+if (flashlightAnswerForm) {
+    const flashlightAnswer = document.getElementById('flashlight-answer');
+    const flashlightAnswerMessage = document.getElementById('flashlight-answer-message');
+    const flashlightContinue = document.getElementById('flashlight-continue');
+    const flashlightSolution = 'Gre3D';
+
+    flashlightAnswerForm.addEventListener('submit', event => event.preventDefault());
+
+    flashlightAnswer.addEventListener('input', () => {
+        const isCorrect = flashlightAnswer.value.trim() === flashlightSolution;
+
+        flashlightAnswerMessage.textContent = isCorrect ? 'Correct! You may continue.' : '';
+        flashlightAnswerMessage.className = `flashlight-answer-message${isCorrect ? ' is-success' : ''}`;
+        flashlightContinue.disabled = !isCorrect;
+    });
+
+    flashlightContinue.addEventListener('click', () => {
+        if (!flashlightContinue.disabled) {
+            advanceJobLevel('L11-CupSwap.html');
+        }
+    });
+}
+
 const cupStage = document.getElementById('cup-stage');
 
 if (cupStage) {
@@ -50,6 +75,7 @@ if (cupStage) {
     let shuffleTimer;
     let finishTimer;
     let shuffleCount = 0;
+    let cupSolved = false;
 
     function shuffleCupPositions() {
         const oldPositions = new Map(cups.map((cup) => [cup, cup.getBoundingClientRect()]));
@@ -146,6 +172,8 @@ if (cupStage) {
             });
 
             if (selectedCup === ballCupPosition) {
+                cupSolved = true;
+                if (cupShuffle) cupShuffle.disabled = true;
                 if (cupContinue) cupContinue.disabled = false;
             } else {
                 setTimeout(() => {
@@ -162,7 +190,9 @@ if (cupStage) {
     startCupSwap(true);
 
     if (cupShuffle) {
-        cupShuffle.addEventListener('click', () => startCupSwap(false));
+        cupShuffle.addEventListener('click', () => {
+            if (!cupSolved) startCupSwap(false);
+        });
     }
 
     if (cupContinue) {
@@ -858,7 +888,7 @@ if (movieTimer) {
             movieContinue.disabled = true;
             movieContinue.addEventListener("click", () => {
                 if (movieRemainingSeconds === 0) {
-                    window.location.href = "Message2.html";
+                    advanceJobLevel("L10-Flashlight.html");
                 }
             });
         }
@@ -1273,6 +1303,12 @@ if (agreementForm) {
     agreementForm.addEventListener('submit', event => {
         event.preventDefault();
     });
+
+    agreementContinue.addEventListener('click', () => {
+        if (!agreementContinue.disabled) {
+            window.location.href = 'Message2.html';
+        }
+    });
 }
 
 // #endregion Agreement Level //
@@ -1293,7 +1329,13 @@ const jobGameOrder = [
     'Q4-Slots.html',
     'Q5-Minecraft.html',
     'Q6-Rhythm.html',
-    'Q8-Movie.html'
+    'Q8-Movie.html',
+    'L10-Flashlight.html',
+    'L11-CupSwap.html',
+    'L12-EyeExam.html',
+    'L13-Simon.html',
+    'L14-Ghost.html',
+    'L15-Agreement.html'
 ];
 
 if (jobGameAboutLink && jobGameWarning) {
@@ -1320,7 +1362,7 @@ function showJobGameComplete() {
         <h2>Application Complete</h2>
         <p>You completed every level of the EmeraldCorps application.</p>
     `;
-    document.getElementById('job-game-progress').textContent = 'All 9 levels complete';
+    document.getElementById('job-game-progress').textContent = 'All 15 levels complete';
 }
 
 function advanceJobLevel(targetPage) {
@@ -1348,8 +1390,18 @@ async function loadJobGameLevel(pageName) {
         const pageDocument = new DOMParser().parseFromString(pageText, 'text/html');
         const sourceMain = pageDocument.querySelector('main');
 
+        document.querySelectorAll('[data-job-game-control]').forEach(control => control.remove());
         jobGameLevel.className = sourceMain.className;
         jobGameLevel.innerHTML = sourceMain.innerHTML;
+
+        [...pageDocument.body.children]
+            .filter(element => element.tagName === 'BUTTON')
+            .forEach(control => {
+                const clonedControl = control.cloneNode(true);
+                clonedControl.dataset.jobGameControl = 'true';
+                jobGameLevel.insertAdjacentElement('afterend', clonedControl);
+            });
+
         jobGameLevel.dataset.level = String(levelIndex + 1);
         document.getElementById('job-game-progress').textContent = `Level ${levelIndex + 1} of ${jobGameOrder.length}`;
         initializeInteractiveLevels();

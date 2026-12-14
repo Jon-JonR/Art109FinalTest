@@ -24,11 +24,19 @@
 
     <div class="flashlight-canvas" id="flashlight-canvas" tabindex="0" aria-label="Interactive dark surface. Move your mouse or finger over it to reveal the hidden message.">
         <div class="flashlight-reveal" aria-hidden="true">
-            <img src="images/flashlight-placeholder.svg" alt="Placeholder image revealed by the flashlight">
+            <img src="images/FlashlightCap.png" alt="Placeholder image revealed by the flashlight">
         </div>
         <div class="flashlight-darkness" aria-hidden="true"></div>
     </div>
+
+    <form class="flashlight-answer-form" id="flashlight-answer-form">
+        <label for="flashlight-answer">Put the hidden message in the box:</label>
+        <input id="flashlight-answer" name="flashlight-answer" type="text" autocomplete="off" required>
+        <p class="flashlight-answer-message" id="flashlight-answer-message" aria-live="polite"></p>
+    </form>
+
 </main>
+    <button class="button" id="flashlight-continue" type="button" disabled>Continue</button>
     <footer>
 <p>&copy; 2025 Jon-Jon Rodriguez</p>        
     </footer>

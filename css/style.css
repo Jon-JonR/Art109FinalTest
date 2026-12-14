@@ -329,8 +329,10 @@ footer p {
 
 .flashlight-reveal img {
     display: block;
-    width: min(78%, 27rem);
-    height: auto;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    box-sizing: border-box;
     border: 3px solid var(--accent-1);
     border-radius: .5rem;
     box-shadow: 0 0 1.5rem rgba(201, 211, 154, .35);
@@ -356,6 +358,42 @@ footer p {
     pointer-events: none;
     background: radial-gradient(circle 5.5rem at var(--flashlight-x) var(--flashlight-y), transparent 0 42%, rgba(0, 0, 0, .72) 62%, #000 100%);
     transition: background-position .03s linear;
+}
+
+.flashlight-answer-form {
+    display: grid;
+    gap: .6rem;
+    margin-top: 1.25rem;
+}
+
+.flashlight-answer-form label {
+    font-size: 1.3rem;
+}
+
+.flashlight-answer-form input {
+    width: min(100%, 24rem);
+    box-sizing: border-box;
+    justify-self: center;
+    padding: .8rem 1rem;
+    border: 2px solid var(--accent-2);
+    border-radius: .5rem;
+    font: 1.2rem "Barlow Condensed", sans-serif;
+    text-align: center;
+}
+
+.flashlight-answer-message {
+    min-height: 1.4rem;
+    color: #9b2727;
+    font-size: 1.1rem;
+}
+
+.flashlight-answer-message.is-success {
+    color: var(--accent-2);
+}
+
+.flashlight-page + #flashlight-continue {
+    display: block;
+    margin: 1.5rem auto 3rem;
 }
 
 @media (max-width: 520px) {
